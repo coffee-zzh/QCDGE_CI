@@ -82,7 +82,7 @@ Run each script after setting its `main_path` (placeholder
 | `ana_energy.py` | `CI_VEE_energies.csv`, energy KDE SVGs |
 | `ana_functional_groups.py` | FG count pickles, top-25 list |
 | `ana_ring_nu.py` | ring-number distribution SVG/CSV |
-| `ana_scaffold.py` | Murcko scaffold pickle, images, pie chart |
+| `ana_scaffold.py` | Murcko scaffold pickle, images |
 | `ana_genertaeTableInlatex.py` | scaffold EPS images + LaTeX rows |
 | `analyze_bond_types.py` | bond-length KDE SVGs, bond-data JSON |
 | `ana_PMI_contour.py` | PMI/NPR CSV + contour SVG (Ground and CI) |
