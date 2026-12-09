@@ -1,0 +1,60 @@
+# Root directory that contains Final_property.hdf5 and the ci_* folders.
+# Relative values are resolved against this config file's own directory.
+data_root: real_work_data_root
+
+final:
+  hdf5: Final_property.hdf5
+  csv:  final_all.csv               # read-only: only for the Index -> CompoundType mapping
+
+
+comparisons:
+  ci_8_8_all:                        # feature 1: converged ci_8_8_all structures vs Final
+    hdf5: om2_8_8_property.hdf5
+  ci_cas_4:                          # feature 2: ci_cas_4 vs Final
+    hdf5: cas_4_4_property.hdf5
+  ci_cas_8:                          # feature 2: ci_cas_8 vs Final
+    hdf5: cas_8_8_property.hdf5
+
+# Where the molecule list of each comparison comes from:
+#   auto      - use the completed list when configured AND the file exists,
+#               otherwise use the HDF5 keys shared by the comparison HDF5 and
+#               Final_property.hdf5 (works with no completed files at all)
+#   hdf5      - always use the HDF5 intersection (ignore completed files)
+#   completed - require the completed lists (old behaviour)
+id_source: auto
+
+output_dir: check_4/ana_rmsd
+
+# BEND/DIHEDRAL RMSD unit: false = degrees (default); true = radians (matches the old pipeline)
+rad: false
+# Bond RMSD is always in Å (the old pipeline effectively emitted bohr because of
+# pysisyphus' internal units; that is corrected here)
+
+# Whether to additionally emit the overall-RMSD distribution plot by CompoundType
+make_plots: false
+
+# Whether to emit the per-metric KDE figures (SVG) for every comparison group,
+# and whether `run_all.py all` also runs the plots step
+make_figures: true
+
+# Numeric precision for all output tables (per-molecule CSV, summary CSV, JSON cache)
+round_digits: 3
+
+# true = ignore existing cache/output and recompute; false = reuse results already computed
+overwrite: false
+
+# ---------------------------------------------------------------------------
+# Optional paths used by the legacy scripts under ric_pysisyphus/src/.
+# All are resolved against data_root when relative.
+# ---------------------------------------------------------------------------
+legacy:
+  reliability_csv: check_4/cas_rmsd_comprise_1.csv
+  separate_dir: check_4/rmsd_by_type_separate
+  latex_csv: check_4/ana_rmsd/average_rmsds_cas_8.csv
+  latex_out: check_4/ana_rmsd/average_rmsds_cas_8.tex
+
+# ---------------------------------------------------------------------------
+# Source structure used only when regenerating tests/data_synthetic
+# (tests/make_synthetic_data.py). Absolute paths are allowed here.
+# ---------------------------------------------------------------------------
+synthetic_source_hdf5: /media/langroup2024/Smart_Data/zzh/database/QCDGE_CI_manuscript/QCDGE_CI_Data/Final_property.hdf5

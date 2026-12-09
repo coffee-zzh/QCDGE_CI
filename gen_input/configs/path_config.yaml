@@ -1,0 +1,10 @@
+Data:
+    extract_data:
+        hdf5_file: /QCDGE_CI_DATA/Final_property.hdf5
+        input_files: /QCDGE_CI_DATA/final_all.csv
+    
+    save_data:
+        main_path: /ci_8_8_all/calculation
+        cal_list: /ci_8_8_all/cal_list.txt
+
+    qsub_file: qsub_mndo.sh
