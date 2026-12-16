@@ -34,6 +34,13 @@ SERIES_COLORS = {
 MUTED_INK = '#555555'
 AXIS_INK = '#BBBBBB'
 
+# Combined CAS(4) vs CAS(8) figure styles: CAS(4) dashed green, CAS(8) solid pink
+COMBINED_GROUPS = ('ci_cas_4', 'ci_cas_8')
+COMBINED_STYLES = {
+    'ci_cas_4': {'color': '#94C584', 'linestyle': '--', 'alpha': 0.6},
+    'ci_cas_8': {'color': '#F1C0C0', 'linestyle': '-', 'alpha': 1.0},
+}
+
 # X-axis upper limits (by metric slug). The ci_8_8_all distribution is an order of
 # magnitude tighter than the two CAS groups, so a narrower window is needed to see
 # its shape; the other three groups share the DEFAULT set.
@@ -201,9 +208,76 @@ def figure_path(cfg: Dict[str, Any], group: str, slug: str) -> Path:
     return cfg['output_dir'] / SUBDIR_FIGURES / f'{group}_{slug}.svg'
 
 
+def combined_figure_path(cfg: Dict[str, Any], slug: str) -> Path:
+    return cfg['output_dir'] / SUBDIR_FIGURES / f'ci_cas_4_vs_ci_cas_8_{slug}.svg'
+
+
+def plot_combined_metric_kde(tables: Dict[str, pd.DataFrame], column: str,
+                             slug: str, metric_title: str, unit: str,
+                             save_path: Path) -> Path:
+    """Overlay the CAS(4) and CAS(8) KDE curves of one metric in a single SVG."""
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+
+    xmax = xlim_max(COMBINED_GROUPS[0], slug)
+    fig, ax = plt.subplots(figsize=(7.2, 4.8))
+
+    for group in COMBINED_GROUPS:
+        values = pd.to_numeric(tables[group][column], errors='coerce').dropna()
+        x, density, n = kde_curve(values, xmax)
+        if not len(x):
+            continue
+        peak = float(density.max()) if density.size else 0.0
+        if peak > 0:
+            density = density / peak           # curve peak = 1
+        style = COMBINED_STYLES[group]
+        ax.plot(x, density, color=style['color'], linestyle=style['linestyle'],
+                alpha=style['alpha'], lw=1.8,
+                label=COMPARISON_TITLES.get(group, group),
+                solid_capstyle='round', solid_joinstyle='round',
+                dash_capstyle='round', antialiased=True)
+
+    ax.set_xlabel(f'RMSD ({unit})', fontsize=12)
+    ax.set_ylabel('Normalized density', fontsize=12)
+    ax.set_axisbelow(True)
+    ax.set_xlim(0.0, xmax)
+    ax.set_ylim(0.0, YLIM_TOP)
+    for side in ('top', 'right', 'left', 'bottom'):
+        ax.spines[side].set_visible(True)
+        ax.spines[side].set_color(AXIS_INK)
+    ax.tick_params(colors=MUTED_INK, labelsize=10)
+    ax.legend(frameon=False, fontsize=10)
+
+    fig.tight_layout()
+    save_path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(save_path, format='svg', bbox_inches='tight')
+    plt.close(fig)
+    return save_path
+
+
+def generate_combined_figures(cfg: Dict[str, Any]) -> List[Path]:
+    """Generate one combined CAS(4) vs CAS(8) KDE SVG for each of the four metrics."""
+    tables = {name: load_per_molecule(cfg, name) for name in COMBINED_GROUPS}
+    for name, df in tables.items():
+        if df is None:
+            raise FileNotFoundError(
+                f'Missing per-molecule results for {name} ({per_molecule_path(cfg, name)}); '
+                f'run compare first')
+
+    paths: List[Path] = []
+    for column, slug, metric_title, unit in metric_specs(cfg):
+        paths.append(plot_combined_metric_kde(
+            tables, column, slug, metric_title, unit,
+            combined_figure_path(cfg, slug)))
+        logger.info('Combined distribution figure written: %s', paths[-1])
+    return paths
+
+
 def generate_figures(cfg: Dict[str, Any]) -> List[Path]:
     """Generate one KDE SVG for each of the four metrics of every comparison
-    group and return the list of written paths (3 groups × 4 = 12)."""
+    group plus the combined CAS(4) vs CAS(8) overlay figures, and return the
+    list of written paths (3 groups × 4 + 1 combined set × 4 = 16)."""
     out_dir = cfg['output_dir'] / SUBDIR_FIGURES
     out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -213,4 +287,5 @@ def generate_figures(cfg: Dict[str, Any]) -> List[Path]:
             paths.append(plot_metric_kde(df, column, slug, metric_title, unit,
                                          name, figure_path(cfg, name, slug)))
             logger.info('Distribution figure written: %s', paths[-1])
+    paths.extend(generate_combined_figures(cfg))
     return paths

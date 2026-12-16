@@ -104,7 +104,7 @@ resolved from it); then:
 cd rmsd
 python run_all.py all            # compare -> plots
 python run_all.py compare        # compute per-molecule / per-type RMSD
-python run_all.py plots          # 3 groups × 4 metrics KDE figures
+python run_all.py plots          # 4 groups × 4 metrics KDE figures
 python run_all.py --force all    # ignore caches
 ```
 
