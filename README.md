@@ -104,7 +104,7 @@ resolved from it); then:
 cd rmsd
 python run_all.py all            # compare -> plots
 python run_all.py compare        # compute per-molecule / per-type RMSD
-python run_all.py plots          # 4 groups × 4 metrics KDE figures
+python run_all.py plots          #  3 groups × 4 + 4 combined = 16 KDE figures 
 python run_all.py --force all    # ignore caches
 ```
 
@@ -122,7 +122,7 @@ ana_rmsd/
 ├── per_molecule/per_molecule_<name>.csv   Filename, CompoundType, RMSD_overall, BOND, BEND, PROPER_DIHEDRAL
 ├── summary/average_rmsd_<name>.csv        per-CompoundType averages (incl. All)
 ├── summary/overall_rmsd_dist_<name>.png   only with make_plots: true
-├── figures/<group>_<metric>.svg           12 KDE figures
+├── figures/<group>_<metric>.svg           16 KDE figures
 └── ric_mapping.json                       RIC cache
 ```
 
