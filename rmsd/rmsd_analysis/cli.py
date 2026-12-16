@@ -55,11 +55,12 @@ def run_compare(cfg: Dict[str, Any], names: List[str], force: bool) -> None:
 def run_plots(cfg: Dict[str, Any]) -> None:
     """
     Generate one KDE distribution SVG for each of the four RMSD
-    metrics of every comparison group.
+    metrics of every comparison group, plus combined CAS(4) vs CAS(8)
+    overlay figures for the same four metrics.
 
     Groups: ci_cas_4 / ci_cas_8 / ci_8_8_all
     Metrics: RMSD_overall / BOND / BEND / PROPER_DIHEDRAL
-    3 groups × 4 = 12 in total, written to <output_dir>/figures/.
+    3 groups × 4 + 4 combined = 16 in total, written to <output_dir>/figures/.
     """
     paths = generate_figures(cfg)
     fig_dir = cfg['output_dir'] / SUBDIR_FIGURES
